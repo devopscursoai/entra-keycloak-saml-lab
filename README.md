@@ -19,26 +19,25 @@ On-prem AD  --(Entra Connect Sync)-->  Microsoft Entra ID  --(SAML 2.0)-->  Keyc
 5. Entra ID authenticates the user and returns a signed SAML assertion to Keycloak.
 6. Keycloak maps the attributes, creates or updates the user in its realm, and grants access.
 
-![Architecture diagram](entra-keycloak-saml-lab/screenshots/architecture.png)
+![Architecture diagram](screenshots/architecture.png)
 
 ---
 
 ## Step-by-step setup
 
 ### 1. Create users in on-premises Active Directory
-### 1. Create users in on-premises Active Directory
 - Domain: `Contoso.com`, running on a Hyper-V virtual machine with Windows Server.
 - Created organizational units, groups and test users with a PowerShell script that reads a CSV file.
 
-![Active Directory users](entra-keycloak-saml-lab/screenshots/01-ad-users.png)
-![Organizational units](entra-keycloak-saml-lab/screenshots/01-ad-ous.png)
+![Active Directory users](screenshots/01-ad-users.png)
+![Organizational units](screenshots/01-ad-ous.png)
 
 
 ### 2. Synchronize users to Entra ID
 - Installed Microsoft Entra Connect Sync and connected it to the lab tenant.
 - Confirmed in the Entra admin center that the on-premises users appear as synced users.
 
-![Synced users](entra-keycloak-saml-lab/screenshots/02-synced-users.png)
+![Synced users](screenshots/02-synced-users.png)
 
 ### 3. Run Keycloak in Docker and create the realm
 - Started Keycloak with the official image in `start-dev` mode.
@@ -57,7 +56,7 @@ docker run -d --name keycloak -p 8081:8080 \
   - **Reply URL (ACS):** `http://localhost:8081/realms/Labcompany/broker/entra-saml/endpoint`
 - Assigned the synced test user under **Users and groups**.
 
-![Entra SAML configuration](entra-keycloak-saml-lab/screenshots/04-entra-saml-config.png)
+![Entra SAML configuration](screenshots/04-entra-saml-config.png)
 
 ### 5. Add Entra ID as a SAML identity provider in Keycloak
 - Keycloak > Identity providers > **SAML v2.0**, with the alias `entra-saml`.
@@ -78,8 +77,8 @@ A **Username Template Importer** mapper then replaced the random username with t
 ### 7. Test the first sign-in
 - Opened `http://localhost:8081/realms/Labcompany/account/`, clicked **Sign in with entra-saml**, authenticated at Microsoft, and landed on the Keycloak account page with the correct email and name.
 
-![my-microsoft-apps](entra-keycloak-saml-lab/screenshots/microsoftapps.png)
-![Successful sign-in](entra-keycloak-saml-lab/screenshots/07-personal-info.png)
+![my-microsoft-apps](screenshots/microsoftapps.png)
+![Successful sign-in](screenshots/07-personal-info.png)
 
 ### 8. Enable HTTPS and align every URL
 Entra rejected `http://` in the optional **Sign on URL**, which prevented the application tile and service-provider-initiated sign-in from working properly. To fix this:
